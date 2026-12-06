@@ -10,7 +10,7 @@ Compare `.env` against `.env.example` to catch missing, extra, empty, and duplic
 - `--strict` mode for CI pipelines (fails on extra, empty, or duplicate keys too).
 - `--format json` output for scripts, plus ANSI color output respecting `NO_COLOR` and non-TTY streams.
 
-![demo](docs/demo.gif) <!-- TODO: add screenshot/GIF -->
+![env-guard demo](docs/demo.svg)
 
 ## Install
 
