@@ -51,11 +51,28 @@ def _unquote(val: str) -> str:
     return val
 
 
+def _double_quote_closed(raw: str) -> bool:
+    """Whether a value starting with a double quote has an unescaped closing quote."""
+    escaped = False
+    for char in raw[1:]:
+        if escaped:
+            escaped = False
+        elif char == "\\":
+            escaped = True
+        elif char == '"':
+            return True
+    return False
+
+
 def parse_env_text(text: str) -> ParsedEnv:
     """Parse dotenv content, preserving order, tracking duplicates, and handling quotes/exports."""
     parsed = ParsedEnv()
-    for line in text.splitlines():
-        stripped = line.strip()
+    lines = text.splitlines()
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        index += 1
+        stripped = line.lstrip()
         if not stripped or stripped.startswith("#"):
             continue
 
@@ -70,7 +87,18 @@ def parse_env_text(text: str) -> ParsedEnv:
         if not _KEY_RE.match(key):
             continue
 
-        cleaned_raw = _strip_inline_comment(val_part.strip())
+        raw = val_part.lstrip()
+        if raw.startswith('"') and not _double_quote_closed(raw):
+            candidate = raw
+            end = index
+            while end < len(lines):
+                candidate += "\n" + lines[end]
+                end += 1
+                if _double_quote_closed(candidate):
+                    raw = candidate
+                    index = end
+                    break
+        cleaned_raw = _strip_inline_comment(raw)
         decoded = _unquote(cleaned_raw)
 
         if key in parsed.values and key not in parsed.duplicates:

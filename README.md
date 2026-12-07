@@ -6,6 +6,7 @@ Compare `.env` against `.env.example` to catch missing, extra, empty, and duplic
 
 - Reports **missing**, **empty**, **extra**, and **duplicate** variables without ever printing secret values.
 - Parses comments, inline `#` comments, single/double quotes, escaped characters, `export KEY=`, and `=` inside values.
+- Double-quoted values may span lines; interior blank lines, indentation and `#` characters are retained. Escaped quotes stay inside the value, and `--fix` preserves the full quoted value. Unterminated quotes retain the existing permissive single-line behavior.
 - `--fix` appends missing keys from `.env.example` safely without touching existing values.
 - `--strict` mode for CI pipelines (fails on extra, empty, or duplicate keys too).
 - `--format json` output for scripts, plus ANSI color output respecting `NO_COLOR` and non-TTY streams.
