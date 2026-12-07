@@ -48,7 +48,10 @@ Auto-append missing keys or output JSON:
 env-guard --env examples/.env --example examples/.env.example --format json
 env-guard --fix
 env-guard --strict
+env-guard --strict --ignore-extra LOCAL_DEBUG,EDITOR
 ```
+
+`--ignore-extra` accepts comma-separated, case-sensitive key names and may be repeated. It removes only extra-key findings; missing, empty and duplicate-key checks still apply.
 
 ### Exit codes
 

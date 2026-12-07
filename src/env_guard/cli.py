@@ -59,6 +59,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--env", default=".env", help="Path to .env file (default: .env).")
     parser.add_argument("--example", default=".env.example", help="Path to .env.example file (default: .env.example).")
     parser.add_argument("--fix", action="store_true", help="Append missing keys from example to .env.")
+    parser.add_argument("--ignore-extra", action="append", default=[], metavar="KEY1,KEY2",
+                        help="Allow listed extra keys (repeatable; other strict checks still apply).")
     parser.add_argument("--strict", action="store_true", help="Exit non-zero on extra, empty, or duplicate keys too.")
     parser.add_argument("--format", choices=["text", "json"], default="text", help="Output format (default: text).")
     parser.add_argument("--no-color", action="store_true", help="Disable ANSI color output.")
@@ -90,6 +92,8 @@ def main(argv: list[str] | None = None) -> int:
 
     example_parsed = parse_env_file(example_path)
     report = compare_envs(env_parsed, example_parsed)
+    ignored_extra = {key.strip() for group in args.ignore_extra for key in group.split(",") if key.strip()}
+    report.extra = [key for key in report.extra if key not in ignored_extra]
 
     if args.format == "json":
         payload = {
